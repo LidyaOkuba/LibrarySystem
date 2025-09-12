@@ -3,6 +3,8 @@ package com.Library.LibrarySystem.Services;
 import com.Library.LibrarySystem.Model.Book;
 import com.Library.LibrarySystem.Model.LibraryUser;
 import com.Library.LibrarySystem.Repository.UserRepository;
+import com.Library.LibrarySystem.kafka.kafkaProducer;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,8 @@ import java.util.Optional;
 public class UserService {
 	
 	private final UserRepository userRepository;
+    @Autowired
+    private kafkaProducer kafkaProducer;
 	
 	public UserService(UserRepository userRepository) {
 		this.userRepository = userRepository;
@@ -24,7 +28,9 @@ public class UserService {
 		return userRepository.findAll();
 	}
 	public LibraryUser addUser(LibraryUser user) {
-		return userRepository.save(user);
+		LibraryUser saved =userRepository.save(user);
+        kafkaProducer.sendMessage("User added:" + saved.getId());
+        return userRepository.save(user);
 	}
 	
 	public LibraryUser updateUser(Long id, LibraryUser updatedUser) {
